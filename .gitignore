@@ -1,0 +1,9 @@
+.env                #config i hasla
+venv/
+.venv/              #srodowiska pythona
+__pycache__/        #pliki tymczasowe
+*.pyc
+.vscode
+.idea/
+.DS_Store
+Thumbs.db           #pliki systemu i edytora
