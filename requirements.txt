@@ -1,0 +1,8 @@
+fastapi             #framework do API
+uvicorn[standard]   #serwer do API
+sqlalchemy          #zarządzanie bd z pythona
+psycopg[binary]     #tlumacz postgres na pythona
+python-dotenv       #wczytywanie enviroment
+argon2-cffi         #hashowanie hasel
+pyjwt               #tokeny JWT do logowania
+pydantic[email]     #walidacja wejść np email
