@@ -1,0 +1,34 @@
+from fastapi import APIRouter, Depends, HTTPException
+from fastapi.security import OAuth2PasswordRequestForm
+from sqlalchemy import text
+from app.db import get_db
+from app.security import sprawdz_haslo, utworz_token, aktualny_uzytkownik, wymagaj_roli
+
+router = APIRouter(tags = ["Logowanie"])        #grupa endpointów "Logowanie"
+
+@router.post("/login")                          #endpoint "/login"
+def login(formularz: OAuth2PasswordRequestForm = Depends(), db = Depends(get_db)):
+#standardowy formularz z polami username i password
+    wiersz = db.execute(text(                   #szukamy aktywnego użytkownika i jego danych
+        "SELECT u.id_uzytkownika, u.haslo_hash, r.nazwa AS rola "
+        "FROM uzytkownik u JOIN rola r ON r.id_roli = u.id_roli "
+        "WHERE u.login = :login AND u.is_active"
+    ), {"login": formularz.username}).mappings().first()
+
+    if wiersz is None or not sprawdz_haslo(formularz.password, wiersz["haslo_hash"]):
+    #błąd jeśli nie ma wiersza lub haslo sie nie zgadza
+        raise HTTPException(status_code=401, detail="Bledny login lub haslo")
+
+    token = utworz_token(wiersz["id_uzytkownika"], wiersz["rola"])
+    return {"access_token": token, "token_type": "bearer"}
+    #tworzy i zwraca token w formacie Swaggerowym
+
+@router.get("/ja")
+def kim_jestem(uzytkownik = Depends(aktualny_uzytkownik)):
+    return uzytkownik
+#zwraca dane zalogowane użytkownika
+
+@router.get("/tylko-admin")
+def tylko_admin(uzytkownik = Depends(wymagaj_roli("administrator"))):
+    return {"wiadomosc": "Masz dostep, " + uzytkownik["login"]}
+#ma wymaganą rolę admina

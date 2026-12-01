@@ -6,3 +6,4 @@ python-dotenv       #wczytywanie enviroment
 argon2-cffi         #hashowanie hasel
 pyjwt               #tokeny JWT do logowania
 pydantic[email]     #walidacja wejść np email
+python-multipart    #przesyłanie danych dla FastAPI
