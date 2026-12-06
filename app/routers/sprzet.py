@@ -53,20 +53,20 @@ def sprzet_dostepny(data_od: date, data_do: date, db = Depends(get_db)):
         raise HTTPException(status_code = 422, detail = "data_do nie moze byc wczesniejsza niz data_od")
     wynik = db.execute(
         text(
-            "SELECT s.id_sprzetu, s.nazwa, k.nazwa AS kategoria, s.cena_za_dobe"
-            "FROM sprzet s JOIN kategoria_sprzetu k ON k.id_kategorii = s.id_kategorii"
-            "WHERE s.is_active AND s.stan_techniczny <> 'uszkodzony'"
-            "AND NOT EXISTS ("
-            "  SELECT 1 FROM pozycja_wypozyczenia p"
-            "  JOIN wypozyczenie w ON w.id_wypozyczenia = p.id_wypozyczenia"
-            "  WHERE p.id_sprzetu = s.id_sprzetu"
-            "    AND w.status IN ('rezerwacja', 'aktywne')"
-            "    AND w.data_wydania <= :data_do"
-            "    AND (w.status = 'aktywne' OR w.planowana_data_zwrotu >= :data_od))"
-            "AND NOT EXISTS ("
-            "  SELECT 1 FROM serwis sv"
-            "  WHERE sv.id_sprzetu = s.id_sprzetu AND sv.status IN ('zgloszony', 'w_naprawie'))"
-            "ORDER BY k.nazwa, s.nazwa"
+            "SELECT s.id_sprzetu, s.nazwa, k.nazwa AS kategoria, s.cena_za_dobe "
+            "FROM sprzet s JOIN kategoria_sprzetu k ON k.id_kategorii = s.id_kategorii "
+            "WHERE s.is_active AND s.stan_techniczny <> 'uszkodzony' "
+            "AND NOT EXISTS ( "
+            "  SELECT 1 FROM pozycja_wypozyczenia p "
+            "  JOIN wypozyczenie w ON w.id_wypozyczenia = p.id_wypozyczenia "
+            "  WHERE p.id_sprzetu = s.id_sprzetu "
+            "    AND w.status IN ('rezerwacja', 'aktywne') "
+            "    AND w.data_wydania <= :data_do "
+            "    AND (w.status = 'aktywne' OR w.planowana_data_zwrotu >= :data_od)) "
+            "AND NOT EXISTS ( "  
+            "  SELECT 1 FROM serwis sv "
+            "  WHERE sv.id_sprzetu = s.id_sprzetu AND sv.status IN ('zgloszony', 'w_naprawie')) "
+            "ORDER BY k.nazwa, s.nazwa "
         ),
         {"data_od": data_od, "data_do": data_do},
     )

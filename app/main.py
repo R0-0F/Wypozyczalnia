@@ -1,7 +1,7 @@
 from fastapi import FastAPI, Depends    #fastapi to glowna klasa frameworka na ktorej dzialamy
 from sqlalchemy import text             #zwykly text jako pytania sql
 from app.db import get_db               #importujemy funkcje z db.py
-from app.routers import auth, klienci, kategorie, sprzet, konta
+from app.routers import auth, klienci, kategorie, sprzet, konta, wypozyczenia, serwis
 
 app = FastAPI(                          #tworzy aplikacje
     title = "Wypozyczalnia sprzetu eventowego",
@@ -14,6 +14,8 @@ app.include_router(klienci.router)
 app.include_router(kategorie.router)
 app.include_router(sprzet.router)
 app.include_router(konta.router)
+app.include_router(wypozyczenia.router)
+app.include_router(serwis.router)
 
 @app.get("/")                           #get jest pod adresem "/"
 def start():                            #funkcja zwraca slownik pythona, zamienianego na JSON, tylko sprawdzenie statusu

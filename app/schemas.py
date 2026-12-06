@@ -1,5 +1,5 @@
-from typing import Optional, Literal
-from pydantic import BaseModel, EmailStr, Field #walidacje, formaty i ograniczenia formularzy
+from typing import Optional, Literal, List
+from pydantic import BaseModel, EmailStr, Field, model_validator
 from decimal import Decimal
 from datetime import date
 
@@ -55,3 +55,42 @@ class KontoPersonelu(BaseModel):
 class KontoEdycja(BaseModel):
     rola: Optional[RolaPersonelu] = None
     is_active: Optional[bool] = None
+
+class WypozyczenieNowe(BaseModel):
+    id_klienta: int = Field(gt = 0)
+    data_wydania: date
+    planowana_data_zwrotu: date
+    id_sprzetu: List[int] = Field(min_length = 1, max_length = 50)
+    uwagi: Optional[str] = Field(default = None, max_length = 500)
+
+    @model_validator(mode = "after")
+    def sprawdz_dane(self):
+        if self.planowana_data_zwrotu < self.data_wydania:
+            raise ValueError("Planowana data zwrotu nie moze byc wczesniejsza niz data wydania")
+        if len(set(self.id_sprzetu)) != len(self.id_sprzetu):
+            raise ValueError("To samo urzadzenie wystepuje na liscie wiecej niz raz")
+        return self
+
+class StanPrzyZwrocie(BaseModel):
+    id_sprzetu: int = Field(gt = 0)
+    stan: StanSprzetu
+
+
+class ZwrotWejscie(BaseModel):
+    stany: List[StanPrzyZwrocie] = []
+
+
+class AwariaNowa(BaseModel):
+    id_sprzetu: int = Field(gt = 0)
+    opis_usterki: str = Field(min_length = 3, max_length = 1000)
+
+class ZamkniecieSerwisu(BaseModel):
+    status: Literal["naprawiony", "nienaprawialny"] = "naprawiony"
+    data_naprawy: Optional[date] = None
+    koszt_naprawy: Optional[Decimal] = Field(default=None, ge = 0, max_digits = 10, decimal_places = 2)
+
+    @model_validator(mode = "after")
+    def sprawdz_dane(self):
+        if self.status == "naprawiony" and (self.data_naprawy is None or self.koszt_naprawy is None):
+            raise ValueError("Naprawa wymaga daty naprawy i kosztu")
+        return self
