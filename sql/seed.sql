@@ -47,14 +47,14 @@ INSERT INTO sprzet (id_kategorii, nazwa, producent, model, numer_seryjny, cena_z
 
 -- Wypożyczenia: 1-5 zakonczone, 6 zaległe, 7 w terminie, 8 rezerwacja
 INSERT INTO wypozyczenie (id_klienta, id_pracownika, data_wydania, planowana_data_zwrotu, data_zwrotu, status) VALUES
-    (1, 3, '2026-09-05', '2026-09-08', '2026-09-08', 'zakonczone'),
-    (2, 3, '2026-09-20', '2026-09-22', '2026-09-23', 'zakonczone'),
-    (3, 4, '2026-10-03', '2026-10-05', '2026-10-05', 'zakonczone'),
-    (1, 4, '2026-10-15', '2026-10-18', '2026-10-18', 'zakonczone'),
-    (4, 3, '2026-10-25', '2026-10-28', '2026-10-28', 'zakonczone'),
-    (2, 4, '2026-11-20', '2026-11-25', NULL, 'aktywne'),
-    (5, 3, '2026-11-29', '2026-12-10', NULL, 'aktywne'),
-    (3, 4, '2026-12-11', '2026-12-13', NULL, 'rezerwacja');
+    (1, 3, CURRENT_DATE - 90, CURRENT_DATE - 87, CURRENT_DATE - 87, 'zakonczone'),
+    (2, 3, CURRENT_DATE - 75, CURRENT_DATE - 73, CURRENT_DATE - -72, 'zakonczone'),
+    (3, 4, CURRENT_DATE - 60, CURRENT_DATE - 58, CURRENT_DATE - 58, 'zakonczone'),
+    (1, 4, CURRENT_DATE - 45, CURRENT_DATE - 42, CURRENT_DATE - 42, 'zakonczone'),
+    (4, 3, CURRENT_DATE - 35, CURRENT_DATE - 32, CURRENT_DATE - 32, 'zakonczone'),
+    (2, 4, CURRENT_DATE - 14, CURRENT_DATE - 9, NULL, 'aktywne'),
+    (5, 3, CURRENT_DATE - 1, CURRENT_DATE + 10, NULL, 'aktywne'),
+    (3, 4, CURRENT_DATE + 5, CURRENT_DATE + 8, NULL, 'rezerwacja');
 
 -- Pozycje wypożyczeń, gdzie cena jest ceną z dnia wypożyczenia
 INSERT INTO pozycja_wypozyczenia (id_wypozyczenia, id_sprzetu, cena_za_dobe, stan_przy_wydaniu, stan_przy_zwrocie) VALUES
@@ -79,8 +79,8 @@ INSERT INTO pozycja_wypozyczenia (id_wypozyczenia, id_sprzetu, cena_za_dobe, sta
 
 -- Serwis: sprzet 2 ma 3 awarie, sprzet 10 jedną, a sprzet 8 jest w naprawie
 INSERT INTO serwis (id_sprzetu, id_zglaszajacego, data_zgloszenia, opis_usterki, data_naprawy, koszt_naprawy, status) VALUES
-    (2, 3, '2026-10-06', 'Brak dzwieku z lewego kanalu', '2026-10-10', 250, 'naprawiony'),
-    (2, 3, '2026-11-02', 'Uszkodzona obudowa glosnika', '2026-11-06', 180, 'naprawiony'),
-    (2, 4, '2026-11-15', 'Szum przy wysokiej glosnosci', '2026-11-18', 120, 'naprawiony'),
-    (10, 3, '2026-10-29', 'Peknieta plyta podestu', '2026-11-03', 90, 'naprawiony'),
-    (8, 4, '2026-11-28', 'Zablokowany silnik glowicy', NULL, NULL, 'w_naprawie');
+    (2, 3, CURRENT_DATE - 60, 'Brak dzwieku z lewego kanalu', CURRENT_DATE - 56, 250, 'naprawiony'),
+    (2, 3, CURRENT_DATE - 40, 'Uszkodzona obudowa glosnika', CURRENT_DATE - 36, 180, 'naprawiony'),
+    (2, 4, CURRENT_DATE - 20, 'Szum przy wysokiej glosnosci', CURRENT_DATE - 17, 120, 'naprawiony'),
+    (10, 3, CURRENT_DATE - 30, 'Peknieta plyta podestu', CURRENT_DATE - 25, 90, 'naprawiony'),
+    (8, 4, CURRENT_DATE - 9, 'Zablokowany silnik glowicy', NULL, NULL, 'w_naprawie');

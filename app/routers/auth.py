@@ -2,7 +2,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy import text
 from app.db import get_db
-from app.security import sprawdz_haslo, utworz_token, aktualny_uzytkownik, wymagaj_roli
+from app.schemas import ZmianaHasla
+from app.security import sprawdz_haslo, utworz_token, aktualny_uzytkownik, wymagaj_roli,  hashuj_haslo
 
 router = APIRouter(tags = ["Logowanie"])        #grupa endpointów "Logowanie"
 
@@ -32,3 +33,19 @@ def kim_jestem(uzytkownik = Depends(aktualny_uzytkownik)):
 def tylko_admin(uzytkownik = Depends(wymagaj_roli("administrator"))):
     return {"wiadomosc": "Masz dostep, " + uzytkownik["login"]}
 #ma wymaganą rolę admina
+
+@router.post("/zmien-haslo")
+def zmien_haslo(dane: ZmianaHasla, uzytkownik = Depends(aktualny_uzytkownik), db = Depends(get_db)):
+    wiersz = db.execute(
+        text("SELECT haslo_hash FROM uzytkownik WHERE id_uzytkownika = :id"),
+        {"id": uzytkownik["id_uzytkownika"]},
+    ).mappings().first()
+
+    if not sprawdz_haslo(dane.stare_haslo, wiersz["haslo_hash"]):
+        raise HTTPException(status_code = 400, detail = "Obecne haslo jest nieprawidlowe")
+
+    db.execute(
+        text("UPDATE uzytkownik SET haslo_hash = :hash WHERE id_uzytkownika = :id"),
+        {"hash": hashuj_haslo(dane.nowe_haslo), "id": uzytkownik["id_uzytkownika"]},
+    )
+    return {"wiadomosc": "Haslo zostalo zmienione"}

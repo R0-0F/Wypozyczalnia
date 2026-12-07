@@ -1,4 +1,7 @@
-from fastapi import FastAPI, Depends    #fastapi to glowna klasa frameworka na ktorej dzialamy
+from fastapi import FastAPI, Depends, Request   #fastapi to glowna klasa frameworka na ktorej dzialamy
+from fastapi.exceptions import RequestValidationError       #walicacje spójności
+from fastapi.responses import JSONResponse
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy import text             #zwykly text jako pytania sql
 from app.db import get_db               #importujemy funkcje z db.py
 from app.routers import auth, klienci, kategorie, sprzet, konta, wypozyczenia, serwis, raporty
@@ -8,6 +11,25 @@ app = FastAPI(                          #tworzy aplikacje
     description = "API systemu zarzadzania wypozyczalnia",
     version = "0.1.0",                  #wypisanie podstawowych 'metadanych'
 )
+
+@app.exception_handler(RequestValidationError)
+async def blad_walidacji(request: Request, exc: RequestValidationError):
+    bledy = []
+    for blad in exc.errors():
+        pole = ".".join(str(x) for x in blad["loc"] if x not in ("body", "query", "path"))
+        komunikat = blad["msg"].replace("Value error, ", "")
+        bledy.append({"pole": pole or "dane", "komunikat": komunikat})
+    return JSONResponse(status_code = 422, content = {"detail": "Bledne dane wejsciowe", "bledy": bledy})
+
+@app.exception_handler(IntegrityError)
+async def blad_integralnosci(request: Request, exc: IntegrityError):
+    return JSONResponse(
+        status_code = 409, content = {"detail": "Dane naruszaja ograniczenia bazy (np. duplikat lub brak powiazanego rekordu)"},
+    )
+
+@app.exception_handler(SQLAlchemyError)
+async def blad_bazy(request: Request, exc: SQLAlchemyError):
+    return JSONResponse(status_code = 500, content = {"detail": "Blad bazy danych"})
 
 app.include_router(auth.router)
 app.include_router(klienci.router)
