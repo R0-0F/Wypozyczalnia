@@ -6,10 +6,26 @@ from sqlalchemy import text             #zwykly text jako pytania sql
 from app.db import get_db               #importujemy funkcje z db.py
 from app.routers import auth, klienci, kategorie, sprzet, konta, wypozyczenia, serwis, raporty
 
-app = FastAPI(                          #tworzy aplikacje
-    title = "Wypozyczalnia sprzetu eventowego",
-    description = "API systemu zarzadzania wypozyczalnia",
-    version = "0.1.0",                  #wypisanie podstawowych 'metadanych'
+tagi = [
+    {"name": "Logowanie", "description": "Logowanie (token JWT), dane zalogowanego użytkownika, zmiana hasła."},
+    {"name": "Klienci", "description": "Zarządzanie klientami i zakładanie im kont. Pracownik, właściciel."},
+    {"name": "Kategorie sprzętu", "description": "Słownik kategorii sprzętu. Pracownik, właściciel."},
+    {"name": "Sprzęt", "description": "Ewidencja sprzętu i wyszukiwanie dostępnego w terminie. Pracownik, właściciel."},
+    {"name": "Konta personelu", "description": "Konta pracowników, właściciela i administratorów. Tylko administrator."},
+    {"name": "Wypożyczenia", "description": "Tworzenie, wydawanie, zwroty i anulowanie wypożyczeń. Pracownik, właściciel."},
+    {"name": "Serwis", "description": "Zgłoszenia awarii i naprawy. Pracownik, właściciel."},
+    {"name": "Raporty i historia", "description": "Historia klienta, zaległe zwroty, rentowność, awaryjność, statystyki kont."},
+]
+
+app = FastAPI(
+    title="Wypożyczalnia sprzętu eventowego",
+    description=(
+        "API systemu zarządzania wypożyczalnią.\n\n"
+        "Kliknij **Authorize** i zaloguj się kontem testowym (z README), "
+        "żeby odblokować endpointy zależnie od roli."
+    ),
+    version="1.0.0",
+    openapi_tags=tagi,
 )
 
 @app.exception_handler(RequestValidationError)
