@@ -18,14 +18,14 @@ tagi = [
 ]
 
 app = FastAPI(
-    title="Wypożyczalnia sprzętu eventowego",
-    description=(
+    title = "Wypożyczalnia sprzętu eventowego",
+    description = (
         "API systemu zarządzania wypożyczalnią.\n\n"
         "Kliknij **Authorize** i zaloguj się kontem testowym (z README), "
         "żeby odblokować endpointy zależnie od roli."
     ),
-    version="1.0.0",
-    openapi_tags=tagi,
+    version = "1.0.0",
+    openapi_tags = tagi,
 )
 
 @app.exception_handler(RequestValidationError)
